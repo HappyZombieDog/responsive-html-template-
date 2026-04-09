@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Responsive 9-Section Layout — 3 Columns Max</title>
+  <title>Responsive Layout — Mobile Flyover Menu</title>
   <style>
     :root{
       --gap:16px;
@@ -22,202 +22,239 @@
     .wrap{display:flex;justify-content:center;padding:24px}
     .container{width:100%;max-width:var(--max-width)}
 
-    /* Main grid (mobile-first single column) */
-    .grid{
-      display:grid;
-      gap:var(--gap);
-      grid-template-columns: 1fr;
-      grid-auto-rows: auto;
-    }
+    /* Main grid */
+    .grid{display:grid; gap:var(--gap); grid-template-columns: 1fr; grid-auto-rows: auto;}
+    .card{background:var(--card); padding:var(--pad); border-radius:var(--radius); box-shadow:0 1px 2px rgba(16,24,40,0.04), 0 4px 12px rgba(16,24,40,0.06);}
 
-    /* Card base */
-    .card{
-      background:var(--card);
-      padding:var(--pad);
-      border-radius:var(--radius);
-      box-shadow:0 1px 2px rgba(16,24,40,0.04), 0 4px 12px rgba(16,24,40,0.06);
-    }
+    /* Force 100% rows for specific sections */
+    .site-header, .hero, .row2, .row3, .row4, .row5, .row6 { grid-column: 1 / -1; }
 
-    /* Force Header and Hero to always be 100% width on their own row */
-    .site-header, .hero, .row3, .row4, .row5, .row6 {
-      grid-column: 1 / -1;
-    }
-
-    /* Header specifics */
-    .site-header{display:flex; align-items:center; justify-content:space-between; gap:12px}
+    /* --- HEADER & NAVIGATION --- */
+    .site-header{display:flex; align-items:center; justify-content:space-between; gap:12px; position:relative; z-index:1000;}
     .brand{display:flex;align-items:center;gap:12px}
     .logo{width:48px;height:48px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#7c3aed)}
-    nav.primary{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-    nav.primary a{padding:8px 10px;color:var(--muted);text-decoration:none;border-radius:6px;font-size:0.95rem}
-    nav.primary a:hover{background:#eef6ff;color:var(--accent)}
 
-    /* HERO: mobile-first stacked layout */
-    .hero .hero-inner{
-      display:flex;
-      flex-direction:column;
-      gap:12px;
-      align-items:flex-start;
+    /* Hamburger Button (Hidden on desktop) */
+    .menu-toggle {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      width: 30px;
+      height: 24px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      z-index: 1100;
     }
-    .hero .hero-text{width:100%}
-    .hero .hero-text h1{margin:0;font-size:1.25rem}
-    .hero .hero-text p{margin:6px 0 0 0;color:var(--muted)}
-    .hero .hero-cta{display:flex;justify-content:flex-start;width:100%}
-    .btn{display:inline-block;padding:10px 14px;background:var(--accent);color:#fff;border-radius:8px;text-decoration:none;font-weight:600;white-space:nowrap}
-
-    /* Row 3 & 5: Text-Image-Text layout / 3-col feature */
-    .three-col{
-      display:grid;
-      gap:var(--gap);
-      grid-template-columns: 1fr;
-      width:100%;
+    .menu-toggle span {
+      width: 100%;
+      height: 3px;
+      background: var(--accent);
+      border-radius: 10px;
+      transition: all 0.3s ease-in-out;
+      transform-origin: center;
     }
-    .three-col .col{background:linear-gradient(180deg,#fff,#fbfdff);padding:14px;border-radius:8px;min-height:100px}
 
-    .media{background:#e6eefc;border-radius:8px;min-height:160px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
-
-    /* Two-column rows (rows 4 & 6) */
-    .two-col{
-      display:grid;
-      gap:var(--gap);
-      grid-template-columns: 1fr;
-      align-items:center;
+    /* Hamburger to X Animation */
+    .menu-toggle.active span:nth-child(1) {
+      transform: translateY(8px) rotate(45deg);
     }
-    .two-col .text{padding:8px}
+    .menu-toggle.active span:nth-child(2) {
+      opacity: 0;
+    }
+    .menu-toggle.active span:nth-child(3) {
+      transform: translateY(-8px) rotate(-45deg);
+    }
 
-    footer.site-footer{grid-column:1/-1;text-align:center;color:var(--muted);font-size:0.9rem;padding:12px 0}
+    /* Mobile Nav (Flyover - sliding from right) */
+    nav.primary {
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: 280px;
+      height: 100vh;
+      background: var(--card);
+      box-shadow: -4px 0 15px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      padding: 80px 24px 24px;
+      gap: 16px;
+      transition: right 0.3s ease-in-out;
+    }
+    nav.primary.active { right: 0; }
+    nav.primary a { padding: 12px; color: var(--muted); text-decoration: none; border-bottom: 1px solid #f0f0f0; font-weight: 500; }
 
-    /* ---------- Breakpoint >=768px ---------- */
+    /* Overlay */
+    .nav-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.3);
+      display: none;
+      z-index: 900;
+    }
+    .nav-overlay.active { display: block; }
+
+    /* --- OTHER SECTIONS --- */
+    .hero .hero-inner{display:flex; flex-direction:column; gap:12px;}
+    .hero-text h1{margin:0; font-size:1.25rem}
+    .btn{display:inline-block; padding:10px 14px; background:var(--accent); color:#fff; border-radius:8px; text-decoration:none; font-weight:600;}
+
+    .three-col{display:grid; gap:var(--gap); grid-template-columns: 1fr;}
+    .three-col .col{background:linear-gradient(180deg,#fff,#fbfdff); padding:14px; border-radius:8px; min-height:100px}
+    .media{background:#e6eefc; border-radius:8px; min-height:160px; display:flex; align-items:center; justify-content:center; color:var(--muted)}
+
+    .two-col{display:grid; gap:var(--gap); grid-template-columns: 1fr; align-items:center;}
+    footer.site-footer{grid-column:1/-1; text-align:center; color:var(--muted); font-size:0.9rem; padding:12px 0}
+
+    /* ---------- Breakpoint >=768px: Desktop Overrides ---------- */
     @media (min-width:768px){
       :root{--gap:18px;--pad:18px}
       .grid{grid-template-columns: repeat(2, 1fr)}
 
-      .hero .hero-inner{flex-direction:row; align-items:center}
-      .hero .hero-text{flex:1 1 auto}
-      .hero .hero-cta{width:auto; margin-left:16px}
+      .menu-toggle { display: none; }
+      .nav-overlay { display: none !important; }
 
+      nav.primary {
+        position: static;
+        width: auto;
+        height: auto;
+        flex-direction: row;
+        background: transparent;
+        box-shadow: none;
+        padding: 0;
+        gap: 8px;
+      }
+      nav.primary a { border-bottom: none; font-size: 0.95rem; border-radius: 6px; padding: 8px 10px; }
+      nav.primary a:hover { background: #eef6ff; color: var(--accent); }
+
+      .hero .hero-inner{flex-direction:row; align-items:center}
+      .hero .hero-text{flex:1}
       .three-col{grid-template-columns: repeat(3, 1fr)}
       .two-col{grid-template-columns: 1fr 1fr}
 
-      /* Keep specific rows full-width even in 2-col grid */
-      .site-header, .hero, .row3, .row6 { grid-column: 1 / -1 }
-      .row4, .row5 { grid-column: auto } /* These share a row on tablet */
+      .site-header, .hero, .row2, .row3, .row6 { grid-column: 1 / -1 }
+      .row4, .row5 { grid-column: auto }
+
+      .row2 .media {
+        grid-column: span 2;
+      }
     }
 
-    /* ---------- Breakpoint >=992px: Desktop (3 Columns) ---------- */
+    /* Desktop 3-Col Logic */
     @media (min-width:992px){
       :root{--gap:20px;--pad:20px}
       .grid{grid-template-columns: repeat(3, 1fr)}
-
-      /* On desktop, Header, Hero, and Rows 3-6 take up the full 3-column width */
-      .site-header, .hero, .row3, .row4, .row5, .row6 {
-        grid-column: 1 / -1;
-      }
-
-      /* Rows 7, 8, and 9 naturally fill the 3 individual columns */
-      .row7, .row8, .row9 {
-        grid-column: auto;
-      }
-
-      .three-col{grid-template-columns: repeat(3, 1fr)}
-      .two-col{grid-template-columns: 1fr 1fr}
+      .site-header, .hero, .row3, .row4, .row5, .row6 { grid-column: 1 / -1; }
+      .row7, .row8, .row9 { grid-column: auto; }
     }
 
-    @media (min-width:1200px){
-      :root{--gap:24px;--pad:22px;--max-width:1400px}
-    }
-
-    h2{margin:0 0 8px 0;font-size:1rem}
+    h2{margin:0 0 8px 0; font-size:1rem}
     p{margin:0}
   </style>
 </head>
 <body>
+<div class="nav-overlay" id="overlay"></div>
+
 <div class="wrap">
   <div class="container">
-    <main class="grid" role="main">
+    <main class="grid">
 
+      <!-- Header (including navigation) -->
       <header class="card site-header" role="banner">
         <div class="brand">
-          <span class="logo" aria-hidden="true"></span>
+          <span class="logo"></span>
           <div>
             <strong>Brand</strong>
             <div style="color:var(--muted);font-size:0.9rem">Tagline</div>
           </div>
         </div>
-        <nav class="primary" aria-label="Primary navigation">
+
+        <button class="menu-toggle" id="menuBtn" aria-label="Toggle navigation">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav class="primary" id="mainNav">
           <a href="#">Home</a>
           <a href="#">About</a>
-          <a href="#">Services</a>
-          <a href="#">Products</a>
-          <a href="#">Pricing</a>
-          <a href="#">Blog</a>
+          <a href="#">Staff</a>
+          <a href="#">Activities</a>
+          <a href="#">Events</a>
+          <a href="#">Stories</a>
           <a href="#">Contact</a>
         </nav>
       </header>
 
-      <section class="card hero" aria-labelledby="hero-title">
+      <!-- Hero / CTA -->
+      <section class="card hero">
         <div class="hero-inner">
           <div class="hero-text">
-            <h1 id="hero-title">Full width hero content</h1>
-            <p>Supporting paragraph that explains the main value proposition.</p>
+            <h1>Full width hero content</h1>
+            <p>Supporting paragraph explaining the main value proposition.</p>
           </div>
-          <div class="hero-cta">
-            <a class="btn" href="#">Primary Action</a>
-          </div>
+          <div class="hero-cta"><a class="btn" href="#">Call to Action</a></div>
         </div>
       </section>
 
-      <section class="three-col card row3" aria-label="Feature highlight row">
-        <div class="col">
-          <h2>Left Text Block</h2>
-          <p style="color:var(--muted)">Descriptive text for the left block. Stacks first on mobile.</p>
-        </div>
-        <div class="media" aria-hidden="true">
-          Image Block
-        </div>
-        <div class="col">
-          <h2>Right Text Block</h2>
-          <p style="color:var(--muted)">Descriptive text for the right block. Stacks third on mobile.</p>
-        </div>
+      <!-- Block Row 1 -->
+      <section class="three-col card row3">
+        <div class="col"><h2>Left Block</h2><p style="color:var(--muted)">Text here.</p></div>
+        <div class="media">Image Block</div>
+        <div class="col"><h2>Right Block</h2><p style="color:var(--muted)">Text here.</p></div>
       </section>
 
-      <section class="two-col card row4" aria-label="Image and text block">
-        <div class="media" aria-hidden="true">Image placeholder</div>
-        <div class="text">
-          <h2>Internal 2-Column Section</h2>
-          <p style="color:var(--muted)">This card spans 100% width, but its content is split in two.</p>
-        </div>
+      <!-- Block Row 2 -->
+      <section class="three-col card row2">
+        <div class="media">Image Block</div>
+        <div class="col"><h2>Right Block</h2><p style="color:var(--muted)">Text here.</p></div>
       </section>
 
-      <section class="three-col card row5" aria-label="Three column features">
-        <div class="col"><h2>Feature D</h2><p>Description</p></div>
-        <div class="col"><h2>Feature E</h2><p>Description</p></div>
-        <div class="col"><h2>Feature F</h2><p>Description</p></div>
+      <!-- Block Row 3 -->
+      <section class="three-col card row3">
+        <div class="col"><h2>Left Block</h2><p style="color:var(--muted)">Text here.</p></div>
+        <div class="col"><h2>Middle Block</h2><p style="color:var(--muted)">Text here.</p></div>
+        <div class="media">Image Block</div>
       </section>
 
-      <section class="two-col card row6" aria-label="Image and text block 2">
-        <div class="text">
-          <h2>Full Width Card</h2>
-          <p style="color:var(--muted)">Another full-width row with internal 2-column split.</p>
-        </div>
-        <div class="media" aria-hidden="true">Image placeholder</div>
-      </section>
-
-      <section class="card row7" aria-label="Section 7">
-        <h2>Section 7</h2>
-        <p style="color:var(--muted)">Column 1 of 3.</p>
-      </section>
-      <section class="card row8" aria-label="Section 8">
-        <h2>Section 8</h2>
-        <p style="color:var(--muted)">Column 2 of 3.</p>
-      </section>
-      <section class="card row9" aria-label="Section 9">
-        <h2>Section 9</h2>
-        <p style="color:var(--muted)">Column 3 of 3.</p>
+      <!-- Block Row 4 -->
+      <section class="three-col card row2">
+        <div class="col"><h2>Left Block</h2><p style="color:var(--muted)">Text here.</p></div>
+        <div class="media">Image Block</div>
       </section>
 
     </main>
-    <footer class="site-footer" role="contentinfo">© <strong>Company</strong> · Optimized Responsive Grid</footer>
+    <footer class="site-footer">© <strong>Company</strong></footer>
   </div>
 </div>
+
+<script>
+  const menuBtn = document.getElementById('menuBtn');
+  const mainNav = document.getElementById('mainNav');
+  const overlay = document.getElementById('overlay');
+
+  function toggleMenu() {
+    menuBtn.classList.toggle('active');
+    mainNav.classList.toggle('active');
+    overlay.classList.toggle('active');
+  }
+
+  menuBtn.addEventListener('click', toggleMenu);
+  overlay.addEventListener('click', toggleMenu);
+
+  // Close menu when a link is clicked
+  const navLinks = mainNav.querySelectorAll('a');
+  navLinks.forEach(link => {
+    link.addEventListener('click', () => {
+      menuBtn.classList.remove('active');
+      mainNav.classList.remove('active');
+      overlay.classList.remove('active');
+    });
+  });
+</script>
 </body>
 </html>
